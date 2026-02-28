@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install -r requirements.txt)",
+      "Bash(python scripts/run_pipeline.py)",
+      "Bash(curl -s http://localhost:8000/health)",
+      "Bash(curl -s -X POST http://localhost:8000/predict -H \"Content-Type: application/json\" -d '{\"\"customer_id\"\": \"\"CUST-00042\"\"}')",
+      "Bash(python -m json.tool)",
+      "Bash(curl -s http://localhost:8000/dashboard/summary)",
+      "Bash(python -c \"import pandas as pd; f=pd.read_csv\\(''data/processed/features.csv''\\); c=f[f[''customer_id'']==''CUST-00042'']; print\\(c[[''customer_id'',''monthly_revenue'',''tenure_days'']].to_string\\(\\)\\)\")",
+      "Bash(curl -s -o /dev/null -w \"Dashboard HTTP status: %{http_code}\" http://localhost:8501)",
+      "Bash(curl -s -X POST http://localhost:8000/predict -H \"Content-Type: application/json\" -d '{\"\"customer_id\"\": \"\"CUST-00005\"\"}')",
+      "Bash(python -c \":*)",
+      "Bash(pkill -f \"uvicorn\")",
+      "Bash(pkill -f \"streamlit\")",
+      "Bash(find /c/Users/HP/Downloads/P1 -name \"__pycache__\" -type d -exec rm -rf {} +)",
+      "Bash(tasklist)",
+      "Bash(for pid in 16652 20164 17320 9724)",
+      "Bash(do taskkill //F //PID $pid)",
+      "Bash(done)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //F //IM python.exe)",
+      "Bash(python -m pytest tests/ -v)",
+      "Bash(curl -s -o /dev/null -w \"Dashboard: %{http_code}\\\\n\" http://localhost:8501)",
+      "Bash(curl -s -o /dev/null -w \"API: %{http_code}\\\\n\" http://localhost:8000/health)",
+      "Bash(python -m pytest tests/ -v --tb=short)",
+      "Bash(python scripts/train.py --skip-nlp)",
+      "Bash(dir /B datamodels)",
+      "Bash(dir /B dataoutputs)",
+      "Bash(docker build -t cris-test .)",
+      "Bash(where docker)",
+      "Bash(python -c \"import requests; r=requests.get\\(''http://127.0.0.1:8000/health'',timeout=5\\); print\\(r.status_code, r.json\\(\\)\\)\")",
+      "Bash(python -c \"import uvicorn; uvicorn.run\\(''src.api.main:app'', host=''127.0.0.1'', port=8000, log_level=''error''\\)\")",
+      "Bash(python -m pytest tests/ --co -q)"
+    ]
+  }
+}
