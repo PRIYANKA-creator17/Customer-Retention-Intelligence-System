@@ -1,0 +1,1 @@
+{"timestamp": "2026-02-28T20:00:47.966295+00:00", "level": "INFO", "logger": "prediction_audit", "message": "prediction", "customer_id": "CUST-00042", "churn_probability": 0.004732738391783882, "risk_tier": "low"}

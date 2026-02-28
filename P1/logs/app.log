@@ -1,0 +1,528 @@
+2026-02-27 22:25:31,412 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 22:25:31,413 | src.orchestration.pipeline | INFO | CUSTOMER RETENTION INTELLIGENCE PIPELINE
+2026-02-27 22:25:31,413 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 22:25:31,413 | src.orchestration.pipeline | INFO | [1/7] Generating synthetic data...
+2026-02-27 22:25:31,472 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 22.80%
+2026-02-27 22:25:44,917 | src.data.generate_synthetic | INFO | Generated 137593 transaction events
+2026-02-27 22:25:47,463 | src.data.generate_synthetic | INFO | Generated 6599 feedback records
+2026-02-27 22:25:49,248 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-02-27 22:25:49,249 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-02-27 22:25:49,249 | src.data.generate_synthetic | INFO |   transactions: 137593 rows
+2026-02-27 22:25:49,249 | src.data.generate_synthetic | INFO |   feedback: 6599 rows
+2026-02-27 22:25:49,274 | src.orchestration.pipeline | INFO | [2/7] Ingesting data...
+2026-02-27 22:25:49,309 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-02-27 22:25:49,819 | src.data.ingest | INFO | Loaded 137593 transactions from data\raw\transactions.csv
+2026-02-27 22:25:49,886 | src.data.ingest | INFO | Loaded 6599 feedback records from data\raw\customer_feedback.csv
+2026-02-27 22:25:49,916 | src.data.ingest | INFO | Data validation passed
+2026-02-27 22:25:49,916 | src.orchestration.pipeline | INFO | [3/7] Engineering features...
+2026-02-27 22:25:50,322 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-02-27 22:25:50,382 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 22:25:50,443 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-02-27 22:25:50,443 | src.orchestration.pipeline | INFO | [4/7] Training churn model...
+2026-02-27 22:25:50,445 | src.models.churn_model | INFO | Training on 2000 samples, 27 features
+2026-02-27 22:25:50,445 | src.models.churn_model | INFO | Churn rate: 22.80%
+2026-02-27 22:25:55,471 | src.models.churn_model | INFO | Fold 1/5 AUC: 1.0000
+2026-02-27 22:25:55,769 | src.models.churn_model | INFO | Fold 2/5 AUC: 1.0000
+2026-02-27 22:25:55,894 | src.models.churn_model | INFO | Fold 3/5 AUC: 1.0000
+2026-02-27 22:25:56,013 | src.models.churn_model | INFO | Fold 4/5 AUC: 1.0000
+2026-02-27 22:25:56,152 | src.models.churn_model | INFO | Fold 5/5 AUC: 1.0000
+2026-02-27 22:25:56,155 | src.models.churn_model | INFO | Cross-validated AUC: 1.0000
+2026-02-27 22:25:56,158 | src.models.churn_model | INFO | Optimal threshold (max F1): 0.958
+2026-02-27 22:25:56,171 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       1.00      1.00      1.00      1544
+     churned       1.00      1.00      1.00       456
+
+    accuracy                           1.00      2000
+   macro avg       1.00      1.00      1.00      2000
+weighted avg       1.00      1.00      1.00      2000
+
+2026-02-27 22:25:56,311 | src.models.churn_model | INFO | Model and metadata saved to data\models
+2026-02-27 22:25:56,312 | src.orchestration.pipeline | INFO | [5/7] Generating predictions and explanations...
+2026-02-27 22:25:56,329 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:25:56,419 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 22:25:56,487 | src.explainability.shap_explainer | INFO | Computed SHAP values for 2000 customers
+2026-02-27 22:25:56,687 | src.orchestration.pipeline | INFO | Top 5 features:
+             feature  mean_abs_shap
+0  feature_usage_90d       5.190292
+1         logins_90d       0.940972
+2  feature_usage_30d       0.278090
+3         logins_60d       0.036092
+4      upgrade_count       0.031656
+2026-02-27 22:25:56,687 | src.orchestration.pipeline | INFO | [6/7] Running feedback intelligence (NLP)...
+2026-02-27 22:25:56,687 | src.nlp.feedback_intelligence | INFO | Loading embedding model: all-MiniLM-L6-v2
+2026-02-27 22:26:02,710 | src.nlp.feedback_intelligence | INFO | Loading sentiment pipeline
+2026-02-27 22:27:52,643 | src.nlp.feedback_intelligence | INFO | Computed embeddings: (6599, 384)
+2026-02-27 22:31:55,016 | src.nlp.feedback_intelligence | INFO | Sentiment analysis complete for 6599 texts
+2026-02-27 22:31:55,349 | src.nlp.feedback_intelligence | INFO | Fit 8 topics via KMeans on embeddings
+2026-02-27 22:31:58,991 | src.nlp.feedback_intelligence | INFO | Feedback intelligence pipeline complete
+2026-02-27 22:32:06,706 | src.orchestration.pipeline | INFO | [7/7] Generating retention recommendations...
+2026-02-27 22:32:08,222 | src.recommendations.engine | INFO | Generated recommendations for 2000 customers
+2026-02-27 22:32:08,328 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 22:32:08,328 | src.orchestration.pipeline | INFO | PIPELINE COMPLETE
+2026-02-27 22:32:08,328 | src.orchestration.pipeline | INFO |   Duration: 396.9s
+2026-02-27 22:32:08,328 | src.orchestration.pipeline | INFO |   Customers: 2000
+2026-02-27 22:32:08,329 | src.orchestration.pipeline | INFO |   Model AUC: 1.0000
+2026-02-27 22:32:08,331 | src.orchestration.pipeline | INFO |   At-risk (critical+high): 456
+2026-02-27 22:32:08,331 | src.orchestration.pipeline | INFO |   Outputs saved to: data/outputs/
+2026-02-27 22:32:08,331 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 22:32:58,699 | src.api.main | INFO | Loading model artifacts...
+2026-02-27 22:32:58,852 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 22:32:59,048 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 22:33:01,727 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:33:01,728 | src.api.main | INFO | API ready. Model and data loaded.
+2026-02-27 22:43:25,840 | src.api.main | INFO | Loading model artifacts...
+2026-02-27 22:43:25,851 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 22:43:25,970 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 22:43:27,983 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:43:27,983 | src.api.main | INFO | API ready. Model and data loaded.
+2026-02-27 22:44:45,038 | src.api.main | INFO | Loading model artifacts...
+2026-02-27 22:44:45,053 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 22:44:45,241 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 22:44:47,539 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:44:47,540 | src.api.main | INFO | API ready. Model and data loaded.
+2026-02-27 22:45:47,872 | src.api.main | INFO | Loading model artifacts...
+2026-02-27 22:45:47,885 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 22:45:48,057 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 22:45:50,142 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:45:50,143 | src.api.main | INFO | API ready. Model and data loaded.
+2026-02-27 22:55:31,113 | src.api.main | INFO | Loading model artifacts...
+2026-02-27 22:55:31,138 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 22:55:31,386 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 22:55:35,801 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:55:35,804 | src.api.main | INFO | API ready. Model and data loaded.
+2026-02-27 22:56:26,055 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 22:56:29,178 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:57:36,271 | src.api.main | INFO | Loading model artifacts...
+2026-02-27 22:57:36,287 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 22:57:36,756 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 22:57:39,676 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 22:57:39,677 | src.api.main | INFO | API ready. Model and data loaded.
+2026-02-27 23:06:17,006 | src.api.main | INFO | Loading model artifacts...
+2026-02-27 23:06:17,018 | src.models.churn_model | INFO | Model loaded | CV AUC: 1.0000
+2026-02-27 23:06:17,177 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 23:06:19,180 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 23:06:19,181 | src.api.main | INFO | API ready. Model and data loaded.
+2026-02-27 23:11:03,396 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-02-27 23:11:03,460 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-02-27 23:11:03,476 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:11:03,544 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-02-27 23:11:03,559 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:18:29,108 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:18:29,108 | src.orchestration.pipeline | INFO | CUSTOMER RETENTION INTELLIGENCE PIPELINE
+2026-02-27 23:18:29,108 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:18:29,108 | src.orchestration.pipeline | INFO | [1/7] Generating synthetic data...
+2026-02-27 23:18:29,185 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 22.80%
+2026-02-27 23:18:46,467 | src.data.generate_synthetic | INFO | Generated 151404 transaction events
+2026-02-27 23:18:48,541 | src.data.generate_synthetic | INFO | Generated 6353 feedback records
+2026-02-27 23:18:50,442 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-02-27 23:18:50,442 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-02-27 23:18:50,442 | src.data.generate_synthetic | INFO |   transactions: 151404 rows
+2026-02-27 23:18:50,442 | src.data.generate_synthetic | INFO |   feedback: 6353 rows
+2026-02-27 23:18:50,481 | src.orchestration.pipeline | INFO | [2/7] Ingesting data...
+2026-02-27 23:18:50,535 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-02-27 23:18:51,180 | src.data.ingest | INFO | Loaded 151404 transactions from data\raw\transactions.csv
+2026-02-27 23:18:51,252 | src.data.ingest | INFO | Loaded 6353 feedback records from data\raw\customer_feedback.csv
+2026-02-27 23:18:51,279 | src.data.ingest | INFO | Data validation passed
+2026-02-27 23:18:51,279 | src.orchestration.pipeline | INFO | [3/7] Engineering features...
+2026-02-27 23:18:51,679 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-02-27 23:18:51,741 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:18:51,816 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-02-27 23:18:51,817 | src.orchestration.pipeline | INFO | [4/7] Training churn model...
+2026-02-27 23:18:51,819 | src.models.churn_model | INFO | Training on 2000 samples, 27 features
+2026-02-27 23:18:51,820 | src.models.churn_model | INFO | Churn rate: 22.80%
+2026-02-27 23:18:54,361 | src.models.churn_model | INFO | Fold 1/5 AUC: 0.9999
+2026-02-27 23:18:54,720 | src.models.churn_model | INFO | Fold 2/5 AUC: 1.0000
+2026-02-27 23:18:55,034 | src.models.churn_model | INFO | Fold 3/5 AUC: 0.9999
+2026-02-27 23:18:55,408 | src.models.churn_model | INFO | Fold 4/5 AUC: 1.0000
+2026-02-27 23:18:55,704 | src.models.churn_model | INFO | Fold 5/5 AUC: 0.9998
+2026-02-27 23:18:55,708 | src.models.churn_model | INFO | Cross-validated AUC: 0.9999
+2026-02-27 23:18:55,722 | src.models.churn_model | INFO | Optimal threshold (max F1): 0.835
+2026-02-27 23:18:55,741 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       1.00      1.00      1.00      1544
+     churned       0.99      0.99      0.99       456
+
+    accuracy                           0.99      2000
+   macro avg       0.99      0.99      0.99      2000
+weighted avg       0.99      0.99      0.99      2000
+
+2026-02-27 23:18:56,416 | src.models.churn_model | INFO | Model and metadata saved to data\models
+2026-02-27 23:18:56,417 | src.orchestration.pipeline | INFO | [5/7] Generating predictions and explanations...
+2026-02-27 23:18:56,455 | src.models.churn_model | INFO | Predictions: 456/2000 predicted to churn (22.8%)
+2026-02-27 23:18:56,775 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 23:18:57,501 | src.explainability.shap_explainer | INFO | Computed SHAP values for 2000 customers
+2026-02-27 23:18:58,503 | src.orchestration.pipeline | INFO | Top 5 features:
+             feature  mean_abs_shap
+0  feature_usage_90d       2.980871
+1    downgrade_count       1.431639
+2      upgrade_count       1.009662
+3         logins_90d       0.818547
+4         logins_60d       0.634458
+2026-02-27 23:18:58,503 | src.orchestration.pipeline | INFO | [6/7] Running feedback intelligence (NLP)...
+2026-02-27 23:18:58,504 | src.nlp.feedback_intelligence | INFO | Loading embedding model: all-MiniLM-L6-v2
+2026-02-27 23:19:05,344 | src.nlp.feedback_intelligence | INFO | Loading sentiment pipeline
+2026-02-27 23:20:04,349 | src.nlp.feedback_intelligence | INFO | Computed embeddings: (6353, 384)
+2026-02-27 23:30:19,330 | src.nlp.feedback_intelligence | INFO | Sentiment analysis complete for 6353 texts
+2026-02-27 23:30:20,390 | src.nlp.feedback_intelligence | INFO | Fit 8 topics via KMeans on embeddings
+2026-02-27 23:30:35,487 | src.nlp.feedback_intelligence | INFO | Feedback intelligence pipeline complete
+2026-02-27 23:30:56,249 | src.orchestration.pipeline | INFO | [7/7] Generating retention recommendations...
+2026-02-27 23:30:59,974 | src.recommendations.engine | INFO | Generated recommendations for 2000 customers
+2026-02-27 23:31:00,321 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:31:00,322 | src.orchestration.pipeline | INFO | PIPELINE COMPLETE
+2026-02-27 23:31:00,322 | src.orchestration.pipeline | INFO |   Duration: 751.2s
+2026-02-27 23:31:00,322 | src.orchestration.pipeline | INFO |   Customers: 2000
+2026-02-27 23:31:00,322 | src.orchestration.pipeline | INFO |   Model AUC: 0.9999
+2026-02-27 23:31:00,324 | src.orchestration.pipeline | INFO |   At-risk (critical+high): 456
+2026-02-27 23:31:00,324 | src.orchestration.pipeline | INFO |   Outputs saved to: data/outputs/
+2026-02-27 23:31:00,324 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:41:47,306 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:41:47,307 | src.orchestration.pipeline | INFO | CUSTOMER RETENTION INTELLIGENCE PIPELINE
+2026-02-27 23:41:47,307 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:41:47,307 | src.orchestration.pipeline | INFO | [1/7] Generating synthetic data...
+2026-02-27 23:41:47,408 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 29.60%
+2026-02-27 23:42:15,293 | src.data.generate_synthetic | INFO | Generated 147263 transaction events
+2026-02-27 23:42:18,554 | src.data.generate_synthetic | INFO | Generated 6658 feedback records
+2026-02-27 23:42:20,780 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-02-27 23:42:20,780 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-02-27 23:42:20,781 | src.data.generate_synthetic | INFO |   transactions: 147263 rows
+2026-02-27 23:42:20,781 | src.data.generate_synthetic | INFO |   feedback: 6658 rows
+2026-02-27 23:42:20,813 | src.orchestration.pipeline | INFO | [2/7] Ingesting data...
+2026-02-27 23:42:20,896 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-02-27 23:42:21,756 | src.data.ingest | INFO | Loaded 147263 transactions from data\raw\transactions.csv
+2026-02-27 23:42:21,817 | src.data.ingest | INFO | Loaded 6658 feedback records from data\raw\customer_feedback.csv
+2026-02-27 23:42:21,856 | src.data.ingest | INFO | Data validation passed
+2026-02-27 23:42:21,856 | src.orchestration.pipeline | INFO | [3/7] Engineering features...
+2026-02-27 23:42:22,319 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-02-27 23:42:22,383 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:42:22,448 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-02-27 23:42:22,448 | src.orchestration.pipeline | INFO | [4/7] Training churn model...
+2026-02-27 23:42:22,450 | src.models.churn_model | INFO | Training on 2000 samples, 27 features
+2026-02-27 23:42:22,451 | src.models.churn_model | INFO | Churn rate: 29.60%
+2026-02-27 23:42:26,365 | src.models.churn_model | INFO | Fold 1/5 AUC: 0.9843
+2026-02-27 23:42:27,062 | src.models.churn_model | INFO | Fold 2/5 AUC: 0.9943
+2026-02-27 23:42:27,499 | src.models.churn_model | INFO | Fold 3/5 AUC: 0.9851
+2026-02-27 23:42:28,053 | src.models.churn_model | INFO | Fold 4/5 AUC: 0.9906
+2026-02-27 23:42:28,519 | src.models.churn_model | INFO | Fold 5/5 AUC: 0.9863
+2026-02-27 23:42:28,524 | src.models.churn_model | INFO | Cross-validated AUC: 0.9887
+2026-02-27 23:42:28,536 | src.models.churn_model | INFO | Optimal threshold (max F1): 0.488
+2026-02-27 23:42:28,556 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       0.97      0.96      0.97      1408
+     churned       0.92      0.92      0.92       592
+
+    accuracy                           0.95      2000
+   macro avg       0.94      0.94      0.94      2000
+weighted avg       0.95      0.95      0.95      2000
+
+2026-02-27 23:42:30,198 | src.models.churn_model | INFO | Model and metadata saved to data\models
+2026-02-27 23:42:30,199 | src.orchestration.pipeline | INFO | [5/7] Generating predictions and explanations...
+2026-02-27 23:42:30,260 | src.models.churn_model | INFO | Predictions: 592/2000 predicted to churn (29.6%)
+2026-02-27 23:42:31,407 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 23:42:34,954 | src.explainability.shap_explainer | INFO | Computed SHAP values for 2000 customers
+2026-02-27 23:42:37,483 | src.orchestration.pipeline | INFO | Top 5 features:
+               feature  mean_abs_shap
+0      downgrade_count       3.274491
+1    feature_usage_90d       1.885342
+2  avg_feedback_rating       1.610836
+3        upgrade_count       1.393070
+4           logins_90d       0.988189
+2026-02-27 23:42:37,483 | src.orchestration.pipeline | INFO | [6/7] Running feedback intelligence (NLP)...
+2026-02-27 23:42:37,483 | src.nlp.feedback_intelligence | INFO | Loading embedding model: all-MiniLM-L6-v2
+2026-02-27 23:42:44,268 | src.nlp.feedback_intelligence | INFO | Loading sentiment pipeline
+2026-02-27 23:43:23,855 | src.nlp.feedback_intelligence | INFO | Computed embeddings: (6658, 384)
+2026-02-27 23:50:26,965 | src.nlp.feedback_intelligence | INFO | Sentiment analysis complete for 6658 texts
+2026-02-27 23:50:27,617 | src.nlp.feedback_intelligence | INFO | Fit 8 topics via KMeans on embeddings
+2026-02-27 23:50:35,158 | src.nlp.feedback_intelligence | INFO | Feedback intelligence pipeline complete
+2026-02-27 23:50:50,459 | src.orchestration.pipeline | INFO | [7/7] Generating retention recommendations...
+2026-02-27 23:50:53,676 | src.recommendations.engine | INFO | Generated recommendations for 2000 customers
+2026-02-27 23:50:54,103 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:50:54,104 | src.orchestration.pipeline | INFO | PIPELINE COMPLETE
+2026-02-27 23:50:54,104 | src.orchestration.pipeline | INFO |   Duration: 546.8s
+2026-02-27 23:50:54,104 | src.orchestration.pipeline | INFO |   Customers: 2000
+2026-02-27 23:50:54,104 | src.orchestration.pipeline | INFO |   Model AUC: 0.9887
+2026-02-27 23:50:54,107 | src.orchestration.pipeline | INFO |   At-risk (critical+high): 592
+2026-02-27 23:50:54,108 | src.orchestration.pipeline | INFO |   Outputs saved to: data/outputs/
+2026-02-27 23:50:54,108 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:52:02,594 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 34.00%
+2026-02-27 23:52:22,153 | src.data.generate_synthetic | INFO | Generated 145036 transaction events
+2026-02-27 23:52:24,369 | src.data.generate_synthetic | INFO | Generated 6758 feedback records
+2026-02-27 23:52:26,265 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-02-27 23:52:26,265 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-02-27 23:52:26,265 | src.data.generate_synthetic | INFO |   transactions: 145036 rows
+2026-02-27 23:52:26,266 | src.data.generate_synthetic | INFO |   feedback: 6758 rows
+2026-02-27 23:52:26,349 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-02-27 23:52:27,234 | src.data.ingest | INFO | Loaded 145036 transactions from data\raw\transactions.csv
+2026-02-27 23:52:27,290 | src.data.ingest | INFO | Loaded 6758 feedback records from data\raw\customer_feedback.csv
+2026-02-27 23:52:27,335 | src.data.ingest | INFO | Data validation passed
+2026-02-27 23:52:27,788 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-02-27 23:52:27,849 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:52:27,930 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-02-27 23:52:27,932 | src.models.churn_model | INFO | Training on 2000 samples, 27 features
+2026-02-27 23:52:27,933 | src.models.churn_model | INFO | Churn rate: 34.00%
+2026-02-27 23:52:30,697 | src.models.churn_model | INFO | Fold 1/5 AUC: 0.9300
+2026-02-27 23:52:31,055 | src.models.churn_model | INFO | Fold 2/5 AUC: 0.9594
+2026-02-27 23:52:31,426 | src.models.churn_model | INFO | Fold 3/5 AUC: 0.9467
+2026-02-27 23:52:31,832 | src.models.churn_model | INFO | Fold 4/5 AUC: 0.9520
+2026-02-27 23:52:32,475 | src.models.churn_model | INFO | Fold 5/5 AUC: 0.9490
+2026-02-27 23:52:32,479 | src.models.churn_model | INFO | Cross-validated AUC: 0.9474
+2026-02-27 23:52:32,481 | src.models.churn_model | INFO | Optimal threshold (max F1): 0.582
+2026-02-27 23:52:32,500 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       0.91      0.92      0.92      1320
+     churned       0.84      0.83      0.83       680
+
+    accuracy                           0.89      2000
+   macro avg       0.88      0.87      0.87      2000
+weighted avg       0.89      0.89      0.89      2000
+
+2026-02-27 23:52:33,818 | src.models.churn_model | INFO | Model and metadata saved to data\models
+2026-02-27 23:53:43,548 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 38.55%
+2026-02-27 23:53:59,853 | src.data.generate_synthetic | INFO | Generated 145065 transaction events
+2026-02-27 23:54:02,578 | src.data.generate_synthetic | INFO | Generated 6687 feedback records
+2026-02-27 23:54:04,914 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-02-27 23:54:04,914 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-02-27 23:54:04,915 | src.data.generate_synthetic | INFO |   transactions: 145065 rows
+2026-02-27 23:54:04,915 | src.data.generate_synthetic | INFO |   feedback: 6687 rows
+2026-02-27 23:54:05,218 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-02-27 23:54:05,932 | src.data.ingest | INFO | Loaded 145065 transactions from data\raw\transactions.csv
+2026-02-27 23:54:05,990 | src.data.ingest | INFO | Loaded 6687 feedback records from data\raw\customer_feedback.csv
+2026-02-27 23:54:06,035 | src.data.ingest | INFO | Data validation passed
+2026-02-27 23:54:06,504 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-02-27 23:54:06,563 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:54:06,634 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-02-27 23:54:06,637 | src.models.churn_model | INFO | Training on 2000 samples, 27 features
+2026-02-27 23:54:06,637 | src.models.churn_model | INFO | Churn rate: 38.55%
+2026-02-27 23:54:09,119 | src.models.churn_model | INFO | Fold 1/5 AUC: 0.9508
+2026-02-27 23:54:13,847 | src.models.churn_model | INFO | Fold 2/5 AUC: 0.9670
+2026-02-27 23:54:14,157 | src.models.churn_model | INFO | Fold 3/5 AUC: 0.9418
+2026-02-27 23:54:14,456 | src.models.churn_model | INFO | Fold 4/5 AUC: 0.9516
+2026-02-27 23:54:14,763 | src.models.churn_model | INFO | Fold 5/5 AUC: 0.9367
+2026-02-27 23:54:14,768 | src.models.churn_model | INFO | Cross-validated AUC: 0.9498
+2026-02-27 23:54:14,770 | src.models.churn_model | INFO | Optimal threshold (max F1): 0.444
+2026-02-27 23:54:14,788 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       0.92      0.88      0.90      1229
+     churned       0.82      0.87      0.84       771
+
+    accuracy                           0.88      2000
+   macro avg       0.87      0.88      0.87      2000
+weighted avg       0.88      0.88      0.88      2000
+
+2026-02-27 23:54:18,612 | src.models.churn_model | INFO | Model and metadata saved to data\models
+2026-02-27 23:54:57,056 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 33.20%
+2026-02-27 23:55:16,783 | src.data.generate_synthetic | INFO | Generated 150205 transaction events
+2026-02-27 23:55:19,415 | src.data.generate_synthetic | INFO | Generated 6725 feedback records
+2026-02-27 23:55:21,649 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-02-27 23:55:21,650 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-02-27 23:55:21,650 | src.data.generate_synthetic | INFO |   transactions: 150205 rows
+2026-02-27 23:55:21,650 | src.data.generate_synthetic | INFO |   feedback: 6725 rows
+2026-02-27 23:55:21,729 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-02-27 23:55:22,298 | src.data.ingest | INFO | Loaded 150205 transactions from data\raw\transactions.csv
+2026-02-27 23:55:22,351 | src.data.ingest | INFO | Loaded 6725 feedback records from data\raw\customer_feedback.csv
+2026-02-27 23:55:22,392 | src.data.ingest | INFO | Data validation passed
+2026-02-27 23:55:22,852 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-02-27 23:55:23,074 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:55:23,270 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-02-27 23:55:23,272 | src.models.churn_model | INFO | Training on 2000 samples, 27 features
+2026-02-27 23:55:23,272 | src.models.churn_model | INFO | Churn rate: 33.20%
+2026-02-27 23:55:26,036 | src.models.churn_model | INFO | Fold 1/5 AUC: 0.8831
+2026-02-27 23:55:26,370 | src.models.churn_model | INFO | Fold 2/5 AUC: 0.8822
+2026-02-27 23:55:26,972 | src.models.churn_model | INFO | Fold 3/5 AUC: 0.8687
+2026-02-27 23:55:27,483 | src.models.churn_model | INFO | Fold 4/5 AUC: 0.8951
+2026-02-27 23:55:27,881 | src.models.churn_model | INFO | Fold 5/5 AUC: 0.8581
+2026-02-27 23:55:27,886 | src.models.churn_model | INFO | Cross-validated AUC: 0.8772
+2026-02-27 23:55:27,896 | src.models.churn_model | INFO | Optimal threshold (max F1): 0.463
+2026-02-27 23:55:27,912 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       0.88      0.83      0.85      1336
+     churned       0.69      0.78      0.73       664
+
+    accuracy                           0.81      2000
+   macro avg       0.79      0.80      0.79      2000
+weighted avg       0.82      0.81      0.81      2000
+
+2026-02-27 23:55:29,742 | src.models.churn_model | INFO | Model and metadata saved to data\models
+2026-02-27 23:56:24,213 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:56:24,214 | src.orchestration.pipeline | INFO | CUSTOMER RETENTION INTELLIGENCE PIPELINE
+2026-02-27 23:56:24,214 | src.orchestration.pipeline | INFO | ============================================================
+2026-02-27 23:56:24,214 | src.orchestration.pipeline | INFO | [1/7] Generating synthetic data...
+2026-02-27 23:56:24,286 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 30.30%
+2026-02-27 23:56:41,933 | src.data.generate_synthetic | INFO | Generated 150742 transaction events
+2026-02-27 23:56:44,436 | src.data.generate_synthetic | INFO | Generated 6662 feedback records
+2026-02-27 23:56:46,389 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-02-27 23:56:46,390 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-02-27 23:56:46,390 | src.data.generate_synthetic | INFO |   transactions: 150742 rows
+2026-02-27 23:56:46,390 | src.data.generate_synthetic | INFO |   feedback: 6662 rows
+2026-02-27 23:56:46,433 | src.orchestration.pipeline | INFO | [2/7] Ingesting data...
+2026-02-27 23:56:46,471 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-02-27 23:56:47,232 | src.data.ingest | INFO | Loaded 150742 transactions from data\raw\transactions.csv
+2026-02-27 23:56:47,298 | src.data.ingest | INFO | Loaded 6662 feedback records from data\raw\customer_feedback.csv
+2026-02-27 23:56:47,327 | src.data.ingest | INFO | Data validation passed
+2026-02-27 23:56:47,328 | src.orchestration.pipeline | INFO | [3/7] Engineering features...
+2026-02-27 23:56:47,740 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-02-27 23:56:47,795 | src.features.engineer | INFO | Added feedback-derived features
+2026-02-27 23:56:47,856 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-02-27 23:56:47,856 | src.orchestration.pipeline | INFO | [4/7] Training churn model...
+2026-02-27 23:56:47,859 | src.models.churn_model | INFO | Training on 2000 samples, 27 features
+2026-02-27 23:56:47,860 | src.models.churn_model | INFO | Churn rate: 30.30%
+2026-02-27 23:56:50,289 | src.models.churn_model | INFO | Fold 1/5 AUC: 0.8604
+2026-02-27 23:56:51,004 | src.models.churn_model | INFO | Fold 2/5 AUC: 0.8977
+2026-02-27 23:56:51,785 | src.models.churn_model | INFO | Fold 3/5 AUC: 0.8850
+2026-02-27 23:56:52,593 | src.models.churn_model | INFO | Fold 4/5 AUC: 0.8916
+2026-02-27 23:56:53,521 | src.models.churn_model | INFO | Fold 5/5 AUC: 0.8986
+2026-02-27 23:56:53,526 | src.models.churn_model | INFO | Cross-validated AUC: 0.8864
+2026-02-27 23:56:53,528 | src.models.churn_model | INFO | Optimal threshold (max F1): 0.499
+2026-02-27 23:56:53,545 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       0.89      0.86      0.87      1394
+     churned       0.70      0.75      0.73       606
+
+    accuracy                           0.83      2000
+   macro avg       0.79      0.81      0.80      2000
+weighted avg       0.83      0.83      0.83      2000
+
+2026-02-27 23:56:54,972 | src.models.churn_model | INFO | Model and metadata saved to data\models
+2026-02-27 23:56:54,973 | src.orchestration.pipeline | INFO | [5/7] Generating predictions and explanations...
+2026-02-27 23:56:55,049 | src.models.churn_model | INFO | Predictions: 606/2000 predicted to churn (30.3%)
+2026-02-27 23:56:56,549 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-02-27 23:57:02,249 | src.explainability.shap_explainer | INFO | Computed SHAP values for 2000 customers
+2026-02-27 23:57:05,320 | src.orchestration.pipeline | INFO | Top 5 features:
+               feature  mean_abs_shap
+0  avg_feedback_rating       1.736099
+1      downgrade_count       1.474228
+2        upgrade_count       0.789454
+3    feature_usage_90d       0.522226
+4   feedback_count_90d       0.483594
+2026-02-27 23:57:05,320 | src.orchestration.pipeline | INFO | [6/7] Running feedback intelligence (NLP)...
+2026-02-27 23:57:05,321 | src.nlp.feedback_intelligence | INFO | Loading embedding model: all-MiniLM-L6-v2
+2026-02-27 23:57:12,030 | src.nlp.feedback_intelligence | INFO | Loading sentiment pipeline
+2026-02-27 23:57:50,962 | src.nlp.feedback_intelligence | INFO | Computed embeddings: (6662, 384)
+2026-03-01 01:21:34,419 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:21:34,610 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:21:34,635 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:21:34,807 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:21:34,860 | src.features.engineer | INFO | Added feedback-derived features
+2026-03-01 01:21:34,881 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:21:35,030 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:21:35,068 | src.features.engineer | INFO | Added feedback-derived features
+2026-03-01 01:21:35,081 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:21:35,220 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:21:35,221 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:21:35,368 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:21:35,396 | src.models.churn_model | INFO | Temporal split: train=80 (tenure>=319d) test=20 (tenure<=317d)
+2026-03-01 01:21:35,405 | src.models.churn_model | INFO | Temporal split: train=80 (tenure>=174d) test=20 (tenure<=170d)
+2026-03-01 01:21:35,488 | src.recommendations.engine | INFO | Generated recommendations for 2 customers | Budget used: $500/50,000
+2026-03-01 01:23:32,070 | src.orchestration.pipeline | INFO | ============================================================
+2026-03-01 01:23:32,071 | src.orchestration.pipeline | INFO | TRAINING PIPELINE
+2026-03-01 01:23:32,071 | src.orchestration.pipeline | INFO | ============================================================
+2026-03-01 01:23:32,072 | src.orchestration.pipeline | INFO | [1/7] Generating synthetic data...
+2026-03-01 01:23:32,142 | src.data.generate_synthetic | INFO | Generated 2000 customers | churn rate: 30.30%
+2026-03-01 01:23:42,330 | src.data.generate_synthetic | INFO | Generated 150742 transaction events
+2026-03-01 01:23:43,916 | src.data.generate_synthetic | INFO | Generated 6662 feedback records
+2026-03-01 01:23:45,240 | src.data.generate_synthetic | INFO | All datasets saved to data\raw/
+2026-03-01 01:23:45,240 | src.data.generate_synthetic | INFO |   customers: 2000 rows
+2026-03-01 01:23:45,240 | src.data.generate_synthetic | INFO |   transactions: 150742 rows
+2026-03-01 01:23:45,240 | src.data.generate_synthetic | INFO |   feedback: 6662 rows
+2026-03-01 01:23:45,262 | src.orchestration.pipeline | INFO | [2/7] Ingesting data...
+2026-03-01 01:23:45,303 | src.data.ingest | INFO | Loaded 2000 customer records from data\raw\customers.csv
+2026-03-01 01:23:45,713 | src.data.ingest | INFO | Loaded 150742 transactions from data\raw\transactions.csv
+2026-03-01 01:23:45,815 | src.data.ingest | INFO | Loaded 6662 feedback records from data\raw\customer_feedback.csv
+2026-03-01 01:23:45,832 | src.data.ingest | INFO | Data validation passed
+2026-03-01 01:23:45,832 | src.orchestration.pipeline | INFO | [3/7] Engineering features...
+2026-03-01 01:23:45,833 | src.features.engineer | INFO | Using inferred reference_date: 2026-03-01 01:23:32.142811
+2026-03-01 01:23:46,095 | src.features.engineer | INFO | Engineered 22 features for 2000 customers
+2026-03-01 01:23:46,130 | src.features.engineer | INFO | Added feedback-derived features
+2026-03-01 01:23:46,165 | src.features.engineer | INFO | Feature matrix saved to data/processed/features.csv
+2026-03-01 01:23:46,165 | src.orchestration.pipeline | INFO | [4/7] Training churn model...
+2026-03-01 01:23:46,168 | src.models.churn_model | INFO | Temporal split: train=1600 (tenure>=82d) test=400 (tenure<=82d)
+2026-03-01 01:23:46,171 | src.models.churn_model | INFO | Training on 1600 samples, 27 features
+2026-03-01 01:23:46,171 | src.models.churn_model | INFO | Test holdout: 400 samples
+2026-03-01 01:23:46,172 | src.models.churn_model | INFO | Train churn rate: 31.19%  |  Test churn rate: 26.75%
+2026-03-01 01:23:51,616 | src.models.churn_model | INFO |   Fold 1/5 AUC: 0.8992
+2026-03-01 01:23:51,858 | src.models.churn_model | INFO |   Fold 2/5 AUC: 0.8995
+2026-03-01 01:23:52,019 | src.models.churn_model | INFO |   Fold 3/5 AUC: 0.8219
+2026-03-01 01:23:52,398 | src.models.churn_model | INFO |   Fold 4/5 AUC: 0.8910
+2026-03-01 01:23:52,584 | src.models.churn_model | INFO |   Fold 5/5 AUC: 0.8802
+2026-03-01 01:23:52,587 | src.models.churn_model | INFO | Optimal threshold (max F1 on train CV): 0.444
+2026-03-01 01:23:52,604 | src.models.churn_model | INFO | Train CV  ROC-AUC=0.8799  PR-AUC=0.7861
+2026-03-01 01:23:52,902 | src.models.churn_model | INFO | Test Holdout  ROC-AUC=0.8699  PR-AUC=0.7522
+2026-03-01 01:23:52,902 | src.models.churn_model | INFO |   Recall@10%=0.3364  Recall@20%=0.5421
+2026-03-01 01:23:52,902 | src.models.churn_model | INFO |   Brier=0.1199  F1=0.657
+2026-03-01 01:23:52,916 | src.models.churn_model | INFO | 
+              precision    recall  f1-score   support
+
+    retained       0.87      0.89      0.88       293
+     churned       0.68      0.64      0.66       107
+
+    accuracy                           0.82       400
+   macro avg       0.78      0.76      0.77       400
+weighted avg       0.82      0.82      0.82       400
+
+2026-03-01 01:23:53,925 | src.models.churn_model | INFO | Artifacts saved to data\models  (version: v2.0.0_20260301_012346)
+2026-03-01 01:23:53,926 | src.orchestration.pipeline | INFO | [5/7] Generating predictions and explanations...
+2026-03-01 01:23:53,972 | src.models.churn_model | INFO | Predictions: 606/2000 predicted to churn (30.3%)
+2026-03-01 01:23:55,259 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-03-01 01:23:57,954 | src.explainability.shap_explainer | INFO | Computed SHAP values for 2000 customers
+2026-03-01 01:24:00,574 | src.orchestration.pipeline | INFO | Top 5 features:
+               feature  mean_abs_shap
+0  avg_feedback_rating       1.765704
+1      downgrade_count       1.507420
+2        upgrade_count       0.785133
+3    feature_usage_90d       0.519100
+4   feedback_count_90d       0.480561
+2026-03-01 01:24:00,574 | src.orchestration.pipeline | INFO | [6/7] Skipping NLP pipeline
+2026-03-01 01:24:00,574 | src.orchestration.pipeline | INFO | [7/7] Generating retention recommendations...
+2026-03-01 01:24:03,145 | src.recommendations.engine | INFO | Generated recommendations for 2000 customers | Budget used: $50,000/50,000
+2026-03-01 01:24:03,814 | src.orchestration.pipeline | INFO | ============================================================
+2026-03-01 01:24:03,814 | src.orchestration.pipeline | INFO | PIPELINE COMPLETE
+2026-03-01 01:24:03,817 | src.orchestration.pipeline | INFO |   Version: v2.0.0_20260301_012346
+2026-03-01 01:24:03,817 | src.orchestration.pipeline | INFO |   Duration: 31.7s
+2026-03-01 01:24:03,818 | src.orchestration.pipeline | INFO |   Customers: 2000
+2026-03-01 01:24:03,818 | src.orchestration.pipeline | INFO |   Test ROC-AUC: 0.8699
+2026-03-01 01:24:03,818 | src.orchestration.pipeline | INFO |   Test PR-AUC: 0.7522
+2026-03-01 01:24:03,821 | src.orchestration.pipeline | INFO |   At-risk (critical+high): 606
+2026-03-01 01:24:03,822 | src.orchestration.pipeline | INFO |   Net ROI: 14.6x
+2026-03-01 01:24:03,822 | src.orchestration.pipeline | INFO |   Outputs: data/outputs/
+2026-03-01 01:24:03,822 | src.orchestration.pipeline | INFO | ============================================================
+2026-03-01 01:25:28,939 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:25:29,014 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:25:29,023 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:25:29,105 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:25:29,119 | src.features.engineer | INFO | Added feedback-derived features
+2026-03-01 01:25:29,126 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:25:29,205 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:25:29,218 | src.features.engineer | INFO | Added feedback-derived features
+2026-03-01 01:25:29,226 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:25:29,291 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:25:29,292 | src.features.engineer | INFO | Using explicit reference_date: 2026-01-15 00:00:00
+2026-03-01 01:25:29,366 | src.features.engineer | INFO | Engineered 22 features for 10 customers
+2026-03-01 01:25:29,377 | src.models.churn_model | INFO | Temporal split: train=80 (tenure>=202d) test=20 (tenure<=194d)
+2026-03-01 01:25:29,382 | src.models.churn_model | INFO | Temporal split: train=80 (tenure>=267d) test=20 (tenure<=263d)
+2026-03-01 01:25:29,420 | src.recommendations.engine | INFO | Generated recommendations for 2 customers | Budget used: $500/50,000
+2026-03-01 01:25:29,422 | src.recommendations.engine | INFO | Revenue projection: cost=$500 -> recovery=$9,204 (ROI=17.4x)
+2026-03-01 01:29:22,177 | src.api.main | INFO | Loading model artifacts...
+2026-03-01 01:29:22,240 | src.models.churn_model | INFO | Model loaded (version=v2.0.0_20260301_012346) | Test ROC-AUC=0.8699 | Test PR-AUC=0.7522
+2026-03-01 01:29:23,038 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-03-01 01:29:23,038 | src.api.main | WARNING | No feedback intelligence found — NLP features disabled
+2026-03-01 01:29:25,081 | src.models.churn_model | INFO | Predictions: 606/2000 predicted to churn (30.3%)
+2026-03-01 01:29:25,082 | src.api.main | INFO | API ready  |  model=v2.0.0_20260301_012346  |  customers=2000
+2026-03-01 01:30:10,976 | src.api.main | INFO | Loading model artifacts...
+2026-03-01 01:30:10,998 | src.models.churn_model | INFO | Model loaded (version=v2.0.0_20260301_012346) | Test ROC-AUC=0.8699 | Test PR-AUC=0.7522
+2026-03-01 01:30:11,995 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-03-01 01:30:11,995 | src.api.main | WARNING | No feedback intelligence found — NLP features disabled
+2026-03-01 01:30:13,554 | src.models.churn_model | INFO | Predictions: 606/2000 predicted to churn (30.3%)
+2026-03-01 01:30:13,554 | src.api.main | INFO | API ready  |  model=v2.0.0_20260301_012346  |  customers=2000
+2026-03-01 01:31:05,768 | src.api.main | INFO | Loading model artifacts...
+2026-03-01 01:31:05,793 | src.models.churn_model | INFO | Model loaded (version=v2.0.0_20260301_012346) | Test ROC-AUC=0.8699 | Test PR-AUC=0.7522
+2026-03-01 01:31:07,123 | src.explainability.shap_explainer | INFO | SHAP TreeExplainer initialized
+2026-03-01 01:31:07,123 | src.api.main | WARNING | No feedback intelligence found — NLP features disabled
+2026-03-01 01:31:08,807 | src.models.churn_model | INFO | Predictions: 606/2000 predicted to churn (30.3%)
+2026-03-01 01:31:08,808 | src.api.main | INFO | API ready  |  model=v2.0.0_20260301_012346  |  customers=2000

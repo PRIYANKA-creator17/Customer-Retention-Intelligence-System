@@ -1,0 +1,15 @@
+[project]
+name = "customer-retention-intelligence"
+version = "2.0.0"
+description = "Production-grade churn prediction, feedback intelligence, and retention recommendation system"
+requires-python = ">=3.10"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"

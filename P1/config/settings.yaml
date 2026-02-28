@@ -1,0 +1,191 @@
+# =============================================================================
+# Customer Retention Intelligence System - Configuration
+# =============================================================================
+# Override any value via environment variables:
+#   CRIS__<SECTION>__<KEY>=value
+#   Example: CRIS__API__PORT=9000
+
+project:
+  name: "customer-retention-intelligence"
+  version: "2.0.0"
+  description: "Production-grade churn prediction, feedback intelligence, and retention recommendation system"
+
+# ---------------------------------------------------------------------------
+# Data paths and splitting strategy
+# ---------------------------------------------------------------------------
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  models_dir: "data/models"
+  outputs_dir: "data/outputs"
+
+  customer_data: "data/raw/customers.csv"
+  transactions_data: "data/raw/transactions.csv"
+  support_tickets_data: "data/raw/support_tickets.csv"
+  feedback_data: "data/raw/customer_feedback.csv"
+
+  # Train/test split
+  test_size: 0.2
+  split_strategy: "temporal"   # temporal | random
+  random_state: 42
+
+# ---------------------------------------------------------------------------
+# Feature engineering
+# ---------------------------------------------------------------------------
+features:
+  activity_window_days: [7, 14, 30, 60, 90]
+  numerical_agg: ["mean", "std", "min", "max", "sum"]
+  max_features: 50
+  importance_threshold: 0.01
+
+# ---------------------------------------------------------------------------
+# Churn model
+# ---------------------------------------------------------------------------
+churn_model:
+  algorithm: "lightgbm"
+  hyperparameters:
+    lightgbm:
+      n_estimators: 500
+      max_depth: 7
+      learning_rate: 0.05
+      num_leaves: 31
+      min_child_samples: 20
+      subsample: 0.8
+      colsample_bytree: 0.8
+      reg_alpha: 0.1
+      reg_lambda: 0.1
+      class_weight: "balanced"
+      random_state: 42
+    xgboost:
+      n_estimators: 500
+      max_depth: 6
+      learning_rate: 0.05
+      subsample: 0.8
+      colsample_bytree: 0.8
+      scale_pos_weight: 3
+      random_state: 42
+
+  probability_threshold: 0.5
+  cv_folds: 5
+
+  # Model versioning
+  versioning:
+    enabled: true
+    tag_format: "v{version}_{timestamp}"
+
+# ---------------------------------------------------------------------------
+# MLflow (optional — gracefully disabled if unavailable)
+# ---------------------------------------------------------------------------
+mlflow:
+  enabled: false
+  tracking_uri: "mlruns"
+  experiment_name: "customer-retention-churn"
+
+# ---------------------------------------------------------------------------
+# NLP / feedback intelligence
+# ---------------------------------------------------------------------------
+nlp:
+  embedding_model: "all-MiniLM-L6-v2"
+  n_topics: 8
+  sentiment_model: "distilbert-base-uncased-finetuned-sst-2-english"
+  min_text_length: 10
+  max_text_length: 512
+
+# ---------------------------------------------------------------------------
+# Explainability
+# ---------------------------------------------------------------------------
+explainability:
+  shap_method: "tree"
+  max_display_features: 15
+  background_samples: 100
+
+# ---------------------------------------------------------------------------
+# Recommendations and business rules
+# ---------------------------------------------------------------------------
+recommendations:
+  risk_tiers:
+    critical: 0.8
+    high: 0.6
+    medium: 0.4
+    low: 0.2
+
+  max_recommendations: 5
+  avg_customer_ltv: 5000
+  retention_cost_ratio: 0.15
+
+  # Global budget constraint (monthly)
+  global_monthly_budget: 50000
+  prioritize_by: "intervention_priority_score"
+
+  # Action catalog
+  actions:
+    - id: "personalized_outreach"
+      name: "Personalized Outreach"
+      cost: 50
+      expected_retention_lift: 0.15
+      applicable_segments: ["all"]
+    - id: "loyalty_reward"
+      name: "Loyalty Reward / Discount"
+      cost: 200
+      expected_retention_lift: 0.25
+      applicable_segments: ["price_sensitive", "declining_usage"]
+    - id: "product_training"
+      name: "Product Training Session"
+      cost: 100
+      expected_retention_lift: 0.20
+      applicable_segments: ["low_engagement", "feature_confusion"]
+    - id: "account_review"
+      name: "Executive Account Review"
+      cost: 150
+      expected_retention_lift: 0.30
+      applicable_segments: ["high_value", "critical_risk"]
+    - id: "feature_preview"
+      name: "Early Feature Access"
+      cost: 75
+      expected_retention_lift: 0.18
+      applicable_segments: ["power_user", "declining_usage"]
+    - id: "billing_adjustment"
+      name: "Billing Plan Optimization"
+      cost: 300
+      expected_retention_lift: 0.35
+      applicable_segments: ["price_sensitive", "billing_issues"]
+    - id: "support_escalation"
+      name: "Priority Support Escalation"
+      cost: 125
+      expected_retention_lift: 0.22
+      applicable_segments: ["support_frustrated", "critical_risk"]
+
+# ---------------------------------------------------------------------------
+# Simulation / what-if analysis
+# ---------------------------------------------------------------------------
+simulation:
+  enabled: true
+  budget_scenarios: [10000, 25000, 50000, 100000]
+  target_churn_reductions: [0.10, 0.25, 0.50]
+
+# ---------------------------------------------------------------------------
+# API
+# ---------------------------------------------------------------------------
+api:
+  host: "0.0.0.0"
+  port: 8000
+  workers: 4
+  cors_origins: ["*"]
+
+# ---------------------------------------------------------------------------
+# Dashboard
+# ---------------------------------------------------------------------------
+dashboard:
+  host: "0.0.0.0"
+  port: 8501
+  theme: "light"
+
+# ---------------------------------------------------------------------------
+# Logging
+# ---------------------------------------------------------------------------
+logging:
+  level: "INFO"
+  format: "%(asctime)s | %(name)s | %(levelname)s | %(message)s"
+  structured: true
+  file: "logs/app.log"
+  prediction_log: "logs/predictions.jsonl"
